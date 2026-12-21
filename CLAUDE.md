@@ -57,6 +57,9 @@ On a push to `main`, `.github/workflows/production-deploy.yml` builds the image,
 ## Testing Locally
 
 ```bash
+# Check that every migration applies to an empty MySQL 8.0 database (CI runs this too)
+./tests/test-migrations-apply.sh
+
 # Apply the migrations to the database in .env (see .env.example)
 make build
 make run
