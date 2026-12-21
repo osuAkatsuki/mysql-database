@@ -10,6 +10,13 @@
 -- ALGORITHM=INPLACE, LOCK=NONE keeps the table writable while the index builds, and
 -- makes the statement fail at once rather than lock the table if that weren't possible.
 -- One ALTER per migration: when it fails, the migration has changed nothing.
+-- The ALTER still needs the table to itself for a moment as it starts and as it finishes, and
+-- while it waits for that, every new query on the table waits behind it. A long transaction on
+-- the table would stall leaderboards and score submission, so the ALTER gives up after 10 seconds
+-- of waiting. Giving up changes nothing; golang-migrate then marks this version dirty, and the
+-- deploy can be retried after forcing the version back to the previous one.
+
+SET SESSION lock_wait_timeout = 10;
 
 ALTER TABLE scores_ap
     ADD INDEX scores_ap_idx_leaderboard (beatmap_md5, play_mode, completed, userid, mods, pp, score, time),
