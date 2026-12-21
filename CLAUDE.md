@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository contains MySQL database schema and migrations for the Akatsuki osu! private server. Migrations are applied automatically on deployment via the Docker container's entrypoint script.
+This repository contains MySQL database schema and migrations for the Akatsuki osu! private server. A push to `main` applies new migrations to production: CI runs this repository's migrations image once on the server.
 
 ## Migration Guidelines
 
@@ -26,7 +26,7 @@ This repository contains MySQL database schema and migrations for the Akatsuki o
 
 4. **Finding the Next Migration Number**:
    ```bash
-   ls -1 migrations/ | grep -E '^\d+_' | sort -V | tail -1
+   ls -1 migrations/ | grep -E '^[0-9]+_' | sort -V | tail -1
    # Example output: 0024_fix_achievement_medal_filenames.up.sql
    # Next migration: 0025_your_description.up.sql
    ```
@@ -48,18 +48,16 @@ ALTER TABLE scores_relax
 
 ## Deployment
 
-Migrations are automatically applied when the mysql-database Docker container starts:
-1. Container entrypoint runs `migrate` command
-2. Migrations in `migrations/` are applied in numerical order
-3. Migration state tracked in `_sqlx_migrations` table
+On a push to `main`, `.github/workflows/production-deploy.yml` builds the image, pushes it to `ghcr.io/osuakatsuki/mysql-database`, and runs it once on the production server. The image's entrypoint, `scripts/entrypoint.sh`:
+1. Reads the database credentials from Vault when `PULL_SECRETS_FROM_VAULT=1`
+2. Creates the database if it doesn't exist
+3. Applies the migrations in `migrations/` that haven't run yet, in numerical order, with golang-migrate
+4. Records the applied migrations in the `akatsuki_schema_migrations` table
 
 ## Testing Locally
 
 ```bash
-# Build and run the MySQL container locally
+# Apply the migrations to the database in .env (see .env.example)
 make build
 make run
-
-# Connect to the local database
-docker exec -it mysql-database mysql -uroot -pchangeme akatsuki
 ```
