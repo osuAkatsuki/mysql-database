@@ -43,6 +43,8 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: root
           key: ${{ secrets.SERVER_SSH_KEY }}
+          # Building an index on the biggest tables takes minutes, and the default is 10.
+          command_timeout: 60m
           script: |
             cd /opt/akatsuki
             docker pull ghcr.io/osuakatsuki/mysql-database:latest
