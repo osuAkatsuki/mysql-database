@@ -1,7 +1,7 @@
 -- Dans: skill ranks that mania players earn by passing a course, a beatmap made to
--- test one level. Every ladder is a series of courses by one author: 4K Reform by
--- DDMythical, 7K Regular and 7K LN by Jinjin, and 4K LN by _underjoy. LN courses
--- are about long notes.
+-- test one level. The ladders are 4K Reform by DDMythical, whose Zeta and Eta are by
+-- Thaumiel, 7K Regular and 7K LN by Jinjin, and 4K LN by _underjoy. LN courses are
+-- about long notes.
 --
 -- A dan is earned with a clear, or granted by staff to a player who proved it
 -- elsewhere. A player can have both for the same dan.
@@ -14,9 +14,21 @@ CREATE TABLE dans (
   symbol varchar(8) NULL COMMENT 'What a dan beyond the numbered ones is known by, such as a Greek letter',
   beatmap_md5 char(32) CHARACTER SET ascii NOT NULL COMMENT 'The course',
   min_accuracy tinyint unsigned NULL COMMENT 'Percent a clear needs. NULL: only staff can give this dan',
+  needs_score_v2 boolean NOT NULL DEFAULT FALSE COMMENT 'Whether a clear is played with ScoreV2, which measures accuracy differently',
   PRIMARY KEY (id),
   UNIQUE KEY dans_ladder_level (ladder, level),
   UNIQUE KEY dans_beatmap_md5 (beatmap_md5)
+) DEFAULT CHARSET = utf8mb4;
+
+-- A course is several songs in one beatmap. Clears are played without pausing, except
+-- that Jinjin allows it in the breaks between songs, for any length. Other breaks of
+-- those courses aren't listed.
+CREATE TABLE dan_pausable_breaks (
+  dan_id smallint unsigned NOT NULL,
+  start_ms int NOT NULL COMMENT 'Time in the song',
+  end_ms int NOT NULL COMMENT 'Time in the song',
+  PRIMARY KEY (dan_id, start_ms),
+  CONSTRAINT dan_pausable_breaks_dan FOREIGN KEY (dan_id) REFERENCES dans (id)
 ) DEFAULT CHARSET = utf8mb4;
 
 -- A clear counts for as long as its score exists, so readers join it with scores:
@@ -107,3 +119,97 @@ INSERT INTO dans (id, ladder, level, name, symbol, beatmap_md5, min_accuracy) VA
 (63, '7k_ln', 13, 'Azimuth', 'Ψ', '21a9c6b63a722f5903375497306c1c6f', 95),
 (64, '7k_ln', 14, 'Zenith', 'Ω', '4ad36f558655a1f17781038517455215', 95),
 (65, '7k_ln', 15, 'Stellium', '★', '5c5221176acd6b87980d80444da65dc3', 95);
+
+UPDATE dans SET needs_score_v2 = TRUE WHERE ladder = '4k_ln';
+
+INSERT INTO dan_pausable_breaks (dan_id, start_ms, end_ms) VALUES
+(36, 96128, 106657),
+(36, 185485, 194431),
+(36, 314497, 325411),
+(37, 115042, 125292),
+(37, 253750, 269971),
+(37, 371677, 378696),
+(38, 91063, 99719),
+(38, 197767, 207264),
+(38, 319964, 330950),
+(39, 125787, 134937),
+(39, 254462, 264853),
+(39, 412442, 424901),
+(40, 144107, 155007),
+(40, 280240, 294927),
+(40, 409884, 423933),
+(41, 113295, 124033),
+(41, 241474, 252330),
+(41, 364476, 375177),
+(42, 87660, 99082),
+(42, 253669, 267346),
+(42, 390436, 402505),
+(43, 126937, 143097),
+(43, 287283, 301401),
+(43, 396551, 412933),
+(44, 129484, 141353),
+(44, 259163, 273002),
+(44, 404180, 418868),
+(45, 124795, 137507),
+(45, 247997, 260093),
+(45, 348202, 368369),
+(46, 119825, 131285),
+(46, 231713, 243071),
+(46, 340264, 351819),
+(47, 111641, 122044),
+(47, 215353, 228096),
+(47, 348680, 359056),
+(48, 128182, 137891),
+(48, 234358, 244552),
+(48, 364952, 379060),
+(49, 128367, 143216),
+(49, 246639, 258318),
+(49, 377600, 398052),
+(50, 124705, 139566),
+(50, 276811, 288073),
+(50, 395139, 409081),
+(51, 97234, 107455),
+(51, 217171, 227098),
+(51, 297748, 309784),
+(52, 169312, 181499),
+(52, 293060, 303214),
+(52, 432614, 440928),
+(53, 115556, 124509),
+(53, 263534, 272083),
+(53, 417613, 427853),
+(54, 108450, 119926),
+(54, 222235, 233625),
+(54, 348066, 360670),
+(55, 95853, 105725),
+(55, 223600, 237824),
+(55, 350110, 360102),
+(56, 98166, 111103),
+(56, 286628, 296567),
+(56, 383592, 394686),
+(57, 117240, 123791),
+(57, 223900, 233655),
+(57, 344407, 355829),
+(58, 102109, 112750),
+(58, 233985, 243525),
+(58, 401474, 415806),
+(59, 114466, 125515),
+(59, 239428, 250639),
+(59, 353372, 363814),
+(60, 100526, 113638),
+(60, 231401, 242248),
+(60, 349661, 358292),
+(61, 104011, 118194),
+(61, 238875, 249896),
+(61, 362515, 373130),
+(62, 104981, 119676),
+(62, 227439, 239345),
+(62, 367570, 383732),
+(63, 121750, 135552),
+(63, 234254, 245486),
+(63, 353581, 366665),
+(64, 118208, 130581),
+(64, 246588, 259328),
+(64, 366215, 378384),
+(65, 133316, 146569),
+(65, 266206, 287498),
+(65, 414085, 422791);
