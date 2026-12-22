@@ -1,4 +1,4 @@
--- What 0064 does for scores_relax, for scores_ap.
+-- What 0067 does for scores_relax, for scores_ap.
 -- Together they take about 70 MB, going by the other indexes of the table. One ALTER builds both, as it then reads the
 -- table only once.
 -- ALGORITHM=INPLACE, LOCK=NONE keeps the table writable while they're built, and fails at once if that weren't possible.
