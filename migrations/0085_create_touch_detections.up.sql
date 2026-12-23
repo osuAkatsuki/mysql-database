@@ -13,3 +13,14 @@ CREATE TABLE touch_detections (
     PRIMARY KEY (playstyle, score_id),
     CONSTRAINT touch_detections_playstyle CHECK (playstyle IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- What staff decided about whether a player plays on a touchscreen. Whoever they haven't decided about has no row.
+CREATE TABLE touch_player_decisions (
+    user_id INT NOT NULL,
+    is_touch_player TINYINT(1) NOT NULL,
+    -- The staff member
+    decided_by INT NOT NULL,
+    -- In UTC
+    decided_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    PRIMARY KEY (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
