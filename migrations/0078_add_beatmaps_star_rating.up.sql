@@ -1,0 +1,14 @@
+-- How difficult a beatmap is in its own mode and without mods, as osu! rates it, for the beatmap search. It's NULL for
+-- the beatmaps that beatmaps-service hasn't fetched since it fills this in.
+--
+-- ALGORITHM=INSTANT only changes the table's definition, and fails rather than rewrite the table.
+-- The ALTER still needs the table to itself for a moment, and while it waits for that, every new
+-- query on the table waits behind it, so it gives up after 10 seconds. golang-migrate then marks
+-- this version dirty, and the deploy can be retried after forcing the version back to the previous
+-- one.
+
+SET SESSION lock_wait_timeout = 10;
+
+ALTER TABLE beatmaps
+    ADD COLUMN star_rating float NULL,
+    ALGORITHM=INSTANT;
