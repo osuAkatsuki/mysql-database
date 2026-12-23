@@ -23,7 +23,8 @@ CREATE TABLE beatmap_pp (
     is_usual TINYINT(1) NOT NULL,
     PRIMARY KEY (beatmap_id, playstyle, mods),
     KEY beatmap_pp_idx_usual (mode, playstyle, is_usual, best_plays, pp, popularity, stars),
-    KEY beatmap_pp_idx_mods (mode, playstyle, mods, best_plays, pp, popularity, stars)
+    -- MySQL also takes this one for the usual mods at times, which is slow without is_usual.
+    KEY beatmap_pp_idx_mods (mode, playstyle, mods, best_plays, pp, popularity, stars, is_usual)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- What the rows of a beatmap in beatmap_pp were calculated from, to only calculate them again when that changes.
@@ -34,9 +35,8 @@ CREATE TABLE beatmap_pp_calculations (
     ranked TINYINT NOT NULL,
     -- performance-service counts it up when its formulas change
     formula_version SMALLINT NOT NULL,
-    -- Whether there was a file to calculate them from. Without one, it's tried again after a while.
-    has_file TINYINT(1) NOT NULL,
-    calculated_at DATETIME NOT NULL,
+    -- In UTC, if there was no file of this version to calculate them from. NULL if there was one.
+    try_again_at DATETIME NULL,
     PRIMARY KEY (beatmap_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
