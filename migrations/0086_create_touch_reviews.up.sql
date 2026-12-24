@@ -4,7 +4,7 @@
 CREATE TABLE touch_reviews (
     id INT NOT NULL AUTO_INCREMENT,
     user_id INT NOT NULL,
-    -- NULL if the message wasn't sent yet
+    -- NULL if there's none, because it wasn't sent yet or was deleted
     discord_message_id BIGINT NULL,
     -- In UTC
     created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
