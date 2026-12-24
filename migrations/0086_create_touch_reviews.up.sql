@@ -10,15 +10,15 @@ CREATE TABLE touch_reviews (
     created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
     -- The answer. NULL until there's one, and again after it was undone
     outcome ENUM('touch_player', 'some_plays', 'not_touch') NULL,
-    -- The staff member
-    decided_by INT NULL,
+    -- users.id of the staff member, not their Discord ID
+    decided_by_user_id INT NULL,
     -- In UTC
     decided_at DATETIME NULL,
     PRIMARY KEY (id),
     KEY touch_reviews_idx_user_id (user_id),
     CONSTRAINT touch_reviews_decision CHECK (
-        (outcome IS NULL AND decided_by IS NULL AND decided_at IS NULL)
-        OR (outcome IS NOT NULL AND decided_by IS NOT NULL AND decided_at IS NOT NULL)
+        (outcome IS NULL AND decided_by_user_id IS NULL AND decided_at IS NULL)
+        OR (outcome IS NOT NULL AND decided_by_user_id IS NOT NULL AND decided_at IS NOT NULL)
     )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -30,3 +30,6 @@ ALTER TABLE touch_detections
     ADD KEY touch_detections_idx_review_id (review_id),
     ADD CONSTRAINT touch_detections_review FOREIGN KEY (review_id) REFERENCES touch_reviews (id),
     ADD CONSTRAINT touch_detections_is_touch CHECK (is_touch IS NULL OR review_id IS NOT NULL);
+
+-- users.id of the staff member, like above
+ALTER TABLE touch_players RENAME COLUMN confirmed_by TO confirmed_by_user_id;
