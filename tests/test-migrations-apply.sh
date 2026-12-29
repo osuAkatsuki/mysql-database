@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Applies every migration to an empty MySQL 8.0 database with this repository's migrations image,
 # the way production's deploy runs it, and fails unless the database ends at the newest migration
-# without being marked dirty.
+# without being marked dirty. Then it checks what the triggers do.
 set -euo pipefail
 
 name="mysql-database-test-$$"
@@ -54,3 +54,6 @@ if [ "$version" -ne "$expected_version" ] || [ "$dirty" -ne 0 ]; then
     exit 1
 fi
 echo "All migrations apply to an empty database, ending at version $version"
+
+docker exec -i "$name" mysql -uroot -p"$password" akatsuki < tests/beatmapset-play-counts.sql
+echo "The play counts of beatmapsets follow every change to beatmaps"
