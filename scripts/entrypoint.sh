@@ -22,6 +22,9 @@ mysql \
     --execute="CREATE DATABASE IF NOT EXISTS ${DB_NAME};"
 
 echo "Running up migrations for ${DB_NAME} database"
-DB_DSN="mysql://${DB_USER}:${DB_PASS}@tcp(${DB_HOST}:${DB_PORT})/${DB_NAME}?parseTime=true&x-migrations-table=${MIGRATIONS_SCHEMA_TABLE}"
+# While an ALTER waits for running queries on its table, every new query on the table waits behind it, so give up soon.
+# MySQL's own default is a year.
+LOCK_WAIT_TIMEOUT_SECONDS=10
+DB_DSN="mysql://${DB_USER}:${DB_PASS}@tcp(${DB_HOST}:${DB_PORT})/${DB_NAME}?parseTime=true&lock_wait_timeout=${LOCK_WAIT_TIMEOUT_SECONDS}&x-migrations-table=${MIGRATIONS_SCHEMA_TABLE}"
 go-migrate -path migrations -database "$DB_DSN" up
 echo "Migrations ran successfully"
