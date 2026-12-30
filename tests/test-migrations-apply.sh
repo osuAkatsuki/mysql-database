@@ -69,7 +69,7 @@ lock_timeout=$(
     docker exec "$name" mysql -uroot -p"$password" --batch --skip-column-names \
         -e "SELECT lock_wait_timeout FROM lock_timeout.recorded" 2>/dev/null
 )
-if [ "$lock_timeout" -ne 10 ]; then
+if [ "$lock_timeout" != 10 ]; then
     echo "Expected migrations to wait 10 seconds for a table, not $lock_timeout"
     exit 1
 fi
