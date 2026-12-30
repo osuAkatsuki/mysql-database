@@ -1,12 +1,14 @@
--- Which uploads a player's profile background, a clan's icon and a clan's background are, or NULL if they have none.
--- assets-service sets them.
+-- What's behind a player's name on their profile: an upload, a colour, or nothing if both are NULL. Never both, so
+-- whoever sets one has to clear the other. A check would rebuild the table, which blocks writes to it.
 --
--- profile_backgrounds.type still says whether it's a picture or a colour.
-
-ALTER TABLE profile_backgrounds
-    ADD COLUMN upload_id CHAR(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
+-- They replace the table profile_backgrounds.
+ALTER TABLE users
+    ADD COLUMN profile_background_upload_id CHAR(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
+    -- Such as #ff66aa or #f6a
+    ADD COLUMN profile_background_colour VARCHAR(7) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
     ALGORITHM=INSTANT;
 
+-- Which uploads a clan's icon and background are, or NULL if it has none.
 ALTER TABLE clans
     ADD COLUMN icon_upload_id CHAR(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
     ADD COLUMN background_upload_id CHAR(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
