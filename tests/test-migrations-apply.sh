@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Applies every migration to an empty MySQL 8.0 database with this repository's migrations image,
 # the way production's deploy runs it, and fails unless the database ends at the newest migration
-# without being marked dirty. Then it checks what the triggers do, and how long migrations wait for a table.
+# without being marked dirty. Then it checks what the triggers do, what migration 0100 changes, and how long migrations
+# wait for a table.
 set -euo pipefail
 
 name="mysql-database-test-$$"
@@ -63,6 +64,18 @@ echo "All migrations apply to an empty database, ending at version $version"
 
 docker exec -i "$name" mysql -uroot -p"$password" akatsuki < tests/beatmapset-play-counts.sql
 echo "The play counts of beatmapsets follow every change to beatmaps"
+
+# After the play counts, which compare all beatmaps. Runs migration 0100 twice in one session, like golang-migrate runs
+# a deploy's migrations, to check that running it again is harmless.
+recent_passes_migration=migrations/0100_count_recent_passes_as_activity.up.sql
+{
+    cat tests/recent-passes-activity.sql
+    cat "$recent_passes_migration"
+    echo "CALL check_recent_passes_activity();"
+    cat "$recent_passes_migration"
+    echo "CALL check_recent_passes_activity();"
+} | docker exec -i "$name" mysql -uroot -p"$password" akatsuki
+echo "Passes of the last 60 days count as activity, also when the migration runs again"
 
 run_migrations lock_timeout -v "$PWD/tests/lock-timeout-migrations:/srv/root/migrations:ro"
 lock_timeout=$(
