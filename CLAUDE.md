@@ -21,13 +21,13 @@ This repository contains MySQL database schema and migrations for the Akatsuki o
 
 3. **Migration Content**:
    - Include clear comments explaining the purpose of the migration
-   - Use safe DDL operations (e.g., `ALTER TABLE ADD COLUMN IF NOT EXISTS`)
+   - Use safe DDL operations: with `ALGORITHM=INSTANT`, or `ALGORITHM=INPLACE, LOCK=NONE` for an index, an `ALTER` fails instead of blocking writes for long
    - Test migrations against a local database before committing
 
-4. **Waiting for Tables**: An `ALTER` needs its table to itself for a moment. While it waits for running queries, every new query on the table waits behind it.
+4. **Waiting for Tables**: An `ALTER` or a `CREATE TRIGGER` needs its table to itself for a moment. While it waits for open transactions, even idle ones, every new query on the table waits behind it.
    - `scripts/entrypoint.sh` has every migration give up after 10 seconds, so migrations don't set `lock_wait_timeout` themselves
    - When one gives up, golang-migrate marks its version dirty. Force the version back to the previous one, and run the deploy again
-   - Put only one `ALTER` in a migration, so that nothing has changed when it gives up
+   - Put a statement that changes an existing table in a migration of its own, so that nothing has changed when it gives up. If that isn't possible, say in the migration what to undo before trying again
    - `SET SESSION` also applies to the migrations after it in the same run. One that needs another timeout has to set it back to 10 at its end
 
 5. **Finding the Next Migration Number**:
@@ -44,8 +44,9 @@ This repository contains MySQL database schema and migrations for the Akatsuki o
 -- This enables the cheat detection system to store JSON analysis data
 
 ALTER TABLE scores
-  ADD COLUMN IF NOT EXISTS replay_analysis JSON DEFAULT NULL
-  COMMENT 'JSON analysis results from nachalo-konca cheat detection';
+  ADD COLUMN replay_analysis JSON DEFAULT NULL
+  COMMENT 'JSON analysis results from nachalo-konca cheat detection',
+  ALGORITHM=INSTANT;
 ```
 
 ## Deployment
