@@ -3,8 +3,8 @@
 --
 -- What a player or a clan currently shows isn't here. Their own tables refer to the upload.
 CREATE TABLE uploads (
-    -- Random, and part of the pictures' addresses: a.akatsuki.gg/uploads/<id>/<size>.webp
-    id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    -- A random UUID, and part of the pictures' addresses: a.akatsuki.gg/uploads/<id>/<size>.webp
+    id CHAR(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     type ENUM('avatar', 'clan_icon', 'clan_background', 'profile_background') NOT NULL,
     -- NULL if it was backfilled and nobody knows
     uploaded_by_user_id INT NULL,
@@ -17,8 +17,8 @@ CREATE TABLE uploads (
     is_backfilled TINYINT(1) NOT NULL DEFAULT 0,
 
     -- The file as it was sent is stored as originals/<original_name>. It can tell where a photo was taken, so its name
-    -- is random and must not be shown to players.
-    original_name CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    -- is another random UUID, which must not be shown to players.
+    original_name CHAR(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     original_sha256 BINARY(32) NOT NULL,
     original_format ENUM('png', 'jpeg', 'gif', 'webp') NOT NULL,
     original_bytes INT NOT NULL,
