@@ -12,7 +12,7 @@ This repository contains MySQL database schema and migrations for the Akatsuki o
 
 1. **Naming Convention**: Migrations are numbered sequentially: `0001_description.up.sql`, `0002_description.up.sql`, etc.
    - Use descriptive names that clearly explain the change
-   - Examples: `0024_fix_achievement_medal_filenames.up.sql`, `0023_add_cheat_analysis_column.up.sql`
+   - Examples: `0024_fix_achievement_medal_filenames.up.sql`, `0028_add_twitch_account_to_users.up.sql`
 
 2. **Up Migrations Only**: Down migrations are NOT needed or used
    - Only create `.up.sql` files
@@ -40,12 +40,10 @@ This repository contains MySQL database schema and migrations for the Akatsuki o
 ### Example Migration
 
 ```sql
--- Add a new column to store replay analysis results
--- This enables the cheat detection system to store JSON analysis data
+-- Let clans have a motto, which their page shows below their name
 
-ALTER TABLE scores
-  ADD COLUMN replay_analysis JSON DEFAULT NULL
-  COMMENT 'JSON analysis results from nachalo-konca cheat detection',
+ALTER TABLE clans
+  ADD COLUMN motto VARCHAR(255) NOT NULL DEFAULT '',
   ALGORITHM=INSTANT;
 ```
 
