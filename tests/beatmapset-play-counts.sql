@@ -34,8 +34,10 @@ BEGIN
         (beatmap_id, beatmapset_id, beatmap_md5, song_name, file_name, ar, od, mode, max_combo, hit_length,
         total_length, bpm, ranked, latest_update, ranked_status_freezed, playcount, passcount, rating,
         bancho_ranked_status, count_circles, count_spinners, count_sliders, bancho_creator_id,
-        bancho_creator_name)
-    VALUES (id, set_id, MD5(id), 'a', 'a', 9, 9, in_mode, 1, 1, 1, 180, status, 0, 0, plays, 0, 10, 0, 0, 0, 0, 0, 'a');
+        bancho_creator_name, difficulty_name, cs, hp, exact_bpm, bancho_api_status, artist, title, source, tags, genre_id, language_id, has_video, has_storyboard,
+        bancho_submitted_at, bancho_updated_at)
+    VALUES (id, set_id, MD5(id), 'a', 'a', 9, 9, in_mode, 1, 1, 1, 180, status, 0, 0, plays, 0, 10, 0, 0, 0, 0, 0, 'a',
+        'a', 4, 5, 180, 0, 'a', 'a', '', '', 1, 1, 0, 0, NOW(), NOW());
 END//
 DELIMITER ;
 
