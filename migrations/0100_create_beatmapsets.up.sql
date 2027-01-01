@@ -7,7 +7,8 @@ CREATE TABLE beatmapsets (
     beatmapset_id INT NOT NULL,
     artist VARCHAR(255) NOT NULL,
     title VARCHAR(255) NOT NULL,
-    -- In their own script, such as Japanese. NULL if osu! doesn't have them, as for many old sets
+    -- In their own script, such as Japanese. If osu! doesn't have them, as for many old sets, they are NULL, or the same
+    -- as the ones above, which is how osu!'s newer API and its mirrors send that
     artist_unicode VARCHAR(255) NULL,
     title_unicode VARCHAR(255) NULL,
     creator_id INT NOT NULL,
