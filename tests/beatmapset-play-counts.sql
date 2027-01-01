@@ -34,8 +34,9 @@ BEGIN
         (beatmap_id, beatmapset_id, beatmap_md5, song_name, file_name, ar, od, mode, max_combo, hit_length,
         total_length, bpm, ranked, latest_update, ranked_status_freezed, playcount, passcount, rating,
         bancho_ranked_status, count_circles, count_spinners, count_sliders, bancho_creator_id,
-        bancho_creator_name)
-    VALUES (id, set_id, MD5(id), 'a', 'a', 9, 9, in_mode, 1, 1, 1, 180, status, 0, 0, plays, 0, 10, 0, 0, 0, 0, 0, 'a');
+        bancho_creator_name, difficulty_name, cs, hp, stars, exact_bpm, osu_play_count, osu_pass_count)
+    VALUES (id, set_id, MD5(id), 'a', 'a', 9, 9, in_mode, 1, 1, 1, 180, status, 0, 0, plays, 0, 10, 0, 0, 0, 0, 0, 'a',
+        'a', 4, 5, 1, 180, 0, 0);
 END//
 DELIMITER ;
 
