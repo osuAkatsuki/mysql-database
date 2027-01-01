@@ -1,5 +1,6 @@
--- beatmaps-service's backfill has saved these for every beatmap, and the service saves them with every new one, so a
--- beatmap without them is a mistake. This fails, and changes nothing, if there still is one.
+-- beatmaps-service saves these with every beatmap, so one without them is a mistake. This fails, and changes nothing, if
+-- there still is one: run beatmaps-service's backfill first, and see to the beatmaps that it can't complete, such as those
+-- that osu! no longer has but that were played here.
 --
 -- ALGORITHM=INPLACE, LOCK=NONE copies the table, which takes minutes, while it stays readable and writable.
 ALTER TABLE beatmaps
